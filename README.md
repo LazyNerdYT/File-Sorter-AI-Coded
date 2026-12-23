@@ -7,12 +7,12 @@ For example, `Budget.xlsx` goes into a folder called `Budget`. `Quarterly report
 ## Download and run
 
 1. Download FileSorter-Windows-x64.
-2. Unzip it to any folder.
+2. Open The Folder
 3. Open `File Sorter.exe`.
 
 No install is needed. The app is a portable folder. It runs on Windows 10 or 11, 64-bit.
 
-The app is not signed, so Windows SmartScreen can show a warning. Select **More info**, then **Run anyway**.
+The app is not signed, so Windows SmartScreen might show a warning. Select **More info**, then **Run anyway**.
 
 ## How to use it
 
