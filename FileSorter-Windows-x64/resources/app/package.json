@@ -1,0 +1,10 @@
+{
+  "name": "file-sorter",
+  "productName": "File Sorter",
+  "version": "1.0.0",
+  "description": "A Windows desktop app that moves each loose file into its own folder, named after the file.",
+  "main": "main.js",
+  "author": "File Sorter",
+  "license": "MIT",
+  "private": true
+}

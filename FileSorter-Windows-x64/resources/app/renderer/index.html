@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>File Sorter</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-mark" src="../assets/icon.svg" alt="" width="46" height="46">
+        <div class="brand-text">
+          <h1>File Sorter</h1>
+          <p>Each loose file, in its own folder.</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="privacy-note">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.8 8.2V6.5a4.2 4.2 0 0 1 8.4 0v1.7M4.6 8.3h10.8a1.4 1.4 0 0 1 1.4 1.4v6a1.4 1.4 0 0 1-1.4 1.4H4.6a1.4 1.4 0 0 1-1.4-1.4v-6a1.4 1.4 0 0 1 1.4-1.4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Files stay on your PC
+        </span>
+        <button class="icon-button help-button" id="helpBtn" type="button" aria-label="How File Sorter works" title="How File Sorter works">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.8 7.7a2.3 2.3 0 1 1 3.4 2c-.8.4-1.2.9-1.2 1.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="14.2" r="1" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="setup-card" aria-label="Folder and match settings">
+        <div class="path-field">
+          <label for="folderInput">Folder to tidy</label>
+          <div class="path-row">
+            <div class="path-input-wrap" id="pathInputWrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.8A2.3 2.3 0 0 1 5.8 5.5h4.1c.6 0 1.2.2 1.6.7l1.2 1.3h5.5a2.3 2.3 0 0 1 2.3 2.3v6.9a2.3 2.3 0 0 1-2.3 2.3H5.8a2.3 2.3 0 0 1-2.3-2.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              <input id="folderInput" type="text" placeholder="Paste a folder path, or choose a folder…" spellcheck="false" autocomplete="off" aria-describedby="folderHelp">
+              <span class="input-key-hint" aria-hidden="true">Enter</span>
+            </div>
+            <button class="btn btn-primary btn-browse" id="browseBtn" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.8 6.6a2 2 0 0 1 2-2h3.4c.5 0 1 .2 1.4.6l1 1.1h4.6a2 2 0 0 1 2 2v5.9a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              Choose folder
+            </button>
+          </div>
+          <span class="sr-only" id="folderHelp">Only loose files in this folder are sorted. Press Enter to scan a typed path.</span>
+        </div>
+
+        <div class="settings-row">
+          <div class="setting-group strength-group">
+            <span class="setting-label" id="strengthLabel">Folder name match</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="strengthLabel" id="strengthControl">
+              <button class="segment" type="button" role="radio" aria-checked="false" data-threshold="0.9" title="Near-identical names only">Strict</button>
+              <button class="segment is-active" type="button" role="radio" aria-checked="true" data-threshold="0.8" title="Handles extra words, dates and small typos">Balanced</button>
+              <button class="segment" type="button" role="radio" aria-checked="false" data-threshold="0.7" title="Wider net; review close matches">Loose</button>
+            </div>
+            <span class="setting-hint" id="strengthHint">Existing folders can have extra words, dates or small typos.</span>
+          </div>
+
+          <div class="setting-group nested-group">
+            <label class="switch" for="recursiveToggle">
+              <input id="recursiveToggle" type="checkbox" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+            <div class="nested-copy">
+              <label class="setting-label" for="recursiveToggle">Search inside subfolders</label>
+              <span class="setting-hint">Find folders with close names at any depth.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="notice-bar" id="noticeBar" role="status" hidden>
+        <span class="notice-icon" id="noticeIcon" aria-hidden="true"></span>
+        <span class="notice-text" id="noticeText"></span>
+        <div class="notice-actions">
+          <button class="btn btn-small btn-secondary" id="noticeUndoBtn" type="button">Undo</button>
+          <button class="icon-button notice-close" id="noticeCloseBtn" type="button" aria-label="Dismiss message" title="Dismiss">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <section class="stats" id="stats" aria-label="Plan summary">
+        <article class="stat stat-ready">
+          <span class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><path d="m5.2 10.3 3.2 3.2 6.4-6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="stat-copy">
+            <div class="stat-number" id="statReady">0</div>
+            <div class="stat-label">Ready to move</div>
+            <div class="stat-hint">Matching folders and new folders</div>
+          </div>
+        </article>
+        <article class="stat stat-review">
+          <span class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><path d="M10 3.2 17 15a1 1 0 0 1-.9 1.5H3.9A1 1 0 0 1 3 15L10 3.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 8v3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="13.8" r=".95" fill="currentColor"/></svg>
+          </span>
+          <div class="stat-copy">
+            <div class="stat-number" id="statReview">0</div>
+            <div class="stat-label">Check these</div>
+            <div class="stat-hint">Close calls between similar folders</div>
+          </div>
+        </article>
+        <article class="stat stat-unmatched">
+          <span class="stat-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m13 13 3.6 3.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <div class="stat-copy">
+            <div class="stat-number" id="statUnmatched">0</div>
+            <div class="stat-label">Left alone</div>
+            <div class="stat-hint">File name cannot be a folder name</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="plan-card" aria-label="Move plan">
+        <div class="plan-head">
+          <div class="plan-heading">
+            <h2>Move plan</h2>
+            <span class="plan-sub" id="planSub">Choose a folder to see matches.</span>
+          </div>
+          <div class="plan-controls">
+            <div class="tabs" id="filterTabs" role="tablist" aria-label="Filter files" hidden>
+              <button class="tab is-active" type="button" role="tab" aria-selected="true" data-filter="all">All <span class="tab-count">0</span></button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-filter="ready">Ready <span class="tab-count">0</span></button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-filter="review">Check <span class="tab-count">0</span></button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-filter="unmatched">Left alone <span class="tab-count">0</span></button>
+            </div>
+            <button class="icon-button refresh-button" id="rescanBtn" type="button" title="Scan this folder again" aria-label="Scan this folder again" hidden>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7.2V3.8m0 0h-3.4M16 3.8l-2.3 2.4a6 6 0 1 0 1.5 6.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="plan-body" id="planBody">
+          <div class="empty-state" id="emptyIdle">
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 220 150">
+                <ellipse cx="110" cy="135" rx="72" ry="8" fill="#EAE3D4"/>
+                <circle cx="110" cy="72" r="56" fill="#E7F0EA"/>
+                <g transform="rotate(-9 82 58)">
+                  <rect x="60" y="20" width="46" height="62" rx="6" fill="#FFFDF8" stroke="#DCD3C1" stroke-width="1.5"/>
+                  <rect x="69" y="34" width="25" height="5" rx="2.5" fill="#BFD2C7"/>
+                  <rect x="69" y="45" width="17" height="5" rx="2.5" fill="#E1E8E3"/>
+                  <rect x="69" y="56" width="23" height="5" rx="2.5" fill="#E1E8E3"/>
+                </g>
+                <g transform="rotate(9 146 62)">
+                  <rect x="129" y="26" width="42" height="56" rx="6" fill="#FFF7E4" stroke="#E6D6B2" stroke-width="1.5"/>
+                  <rect x="137" y="39" width="20" height="5" rx="2.5" fill="#E4C378"/>
+                  <rect x="137" y="50" width="25" height="5" rx="2.5" fill="#F0E2C0"/>
+                </g>
+                <path d="M48 68h124l-11.3 45.2A10 10 0 0 1 151 121H69a10 10 0 0 1-9.7-7.8Z" fill="#2B7D62"/>
+                <path d="M48 68h124l-3.4 13.5H51.4Z" fill="#359073"/>
+                <path d="M69 121a10 10 0 0 1-9.7-7.8L48 68h19.4l3.8 53Z" fill="#1D6650" opacity=".55"/>
+                <rect x="85" y="96" width="38" height="7" rx="3.5" fill="#F4C34F"/>
+                <path d="m182 28 1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8Z" fill="#F4C34F"/>
+              </svg>
+            </div>
+            <h3>Give every loose file its own folder.</h3>
+            <p>Choose a folder. File Sorter puts each loose file into a folder with the same name, without the file extension. If a folder with almost the same name already exists, it uses that folder instead. You see the whole plan before anything moves.</p>
+            <button class="btn btn-primary btn-lg" id="emptyChooseBtn" type="button">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.8 6.6a2 2 0 0 1 2-2h3.4c.5 0 1 .2 1.4.6l1 1.1h4.6a2 2 0 0 1 2 2v5.9a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              Choose a folder
+            </button>
+          </div>
+
+          <div class="empty-state" id="emptyNoFiles" hidden>
+            <div class="empty-art" aria-hidden="true">
+              <svg viewBox="0 0 220 150">
+                <ellipse cx="110" cy="135" rx="72" ry="8" fill="#EAE3D4"/>
+                <circle cx="110" cy="72" r="56" fill="#E7F0EA"/>
+                <path d="M48 68h124l-11.3 45.2A10 10 0 0 1 151 121H69a10 10 0 0 1-9.7-7.8Z" fill="#2B7D62"/>
+                <path d="M48 68h124l-3.4 13.5H51.4Z" fill="#359073"/>
+                <path d="M69 121a10 10 0 0 1-9.7-7.8L48 68h19.4l3.8 53Z" fill="#1D6650" opacity=".55"/>
+                <circle cx="110" cy="93" r="13" fill="#F7F4EA"/>
+                <path d="m104.5 93.3 3.8 3.8 7.3-7.8" fill="none" stroke="#1F6F54" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="m178 28 1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8Z" fill="#F4C34F"/>
+              </svg>
+            </div>
+            <h3>Nothing left to sort here.</h3>
+            <p id="noFilesText">There are no loose files at the top level of this folder. Files already inside folders are left alone.</p>
+            <button class="btn btn-secondary" id="noFilesChooseBtn" type="button">Choose another folder</button>
+          </div>
+
+          <div class="empty-state empty-state-compact" id="emptyFilter" hidden>
+            <h3>No files in this view.</h3>
+            <p>Try another tab to see the rest of the plan.</p>
+            <button class="btn btn-secondary" id="showAllBtn" type="button">Show all files</button>
+          </div>
+
+          <div class="table-wrap" id="tableWrap" hidden>
+            <div class="table-head" id="tableHead" role="row">
+              <div class="cell-check" role="columnheader"><input type="checkbox" id="selectAllCheck" aria-label="Select all visible files that have a destination"></div>
+              <div role="columnheader">File</div>
+              <div role="columnheader" aria-hidden="true"></div>
+              <div role="columnheader">Destination folder</div>
+              <div role="columnheader">Status</div>
+            </div>
+            <div class="rows" id="rows" role="rowgroup"></div>
+          </div>
+
+          <div class="scan-overlay" id="scanOverlay" hidden>
+            <div class="scan-box">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="scanLabel">Reading folder…</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-foot" id="planFoot" hidden>
+          <div class="foot-info">
+            <span class="selection-summary" id="selectionSummary">0 of 0 files selected</span>
+            <span class="foot-note" id="footNote"></span>
+          </div>
+          <button class="btn btn-primary btn-lg btn-move" id="moveBtn" type="button" disabled>
+            <span id="moveBtnLabel">Move files</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m0 0-4.2-4.2M15 10l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon" id="toastIcon" aria-hidden="true"></span>
+    <span class="toast-text" id="toastText"></span>
+  </div>
+
+  <dialog class="modal result-modal" id="resultDialog" aria-labelledby="resultTitle">
+    <div class="result-icon" id="resultIcon" aria-hidden="true"></div>
+    <h2 id="resultTitle">All sorted.</h2>
+    <p class="result-text" id="resultText"></p>
+    <ul class="result-details" id="resultDetails" hidden></ul>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="resultUndoBtn" type="button">Undo move</button>
+      <div class="modal-actions-right">
+        <button class="btn btn-secondary" id="resultViewBtn" type="button">View folder</button>
+        <button class="btn btn-primary" id="resultDoneBtn" type="button">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal help-modal" id="helpDialog" aria-labelledby="helpTitle">
+    <button class="icon-button modal-close" id="helpCloseBtn" type="button" aria-label="Close help" title="Close">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <span class="eyebrow">How it works</span>
+    <h2 id="helpTitle">Each file in its own folder. Moves only when you say so.</h2>
+    <ol class="help-steps">
+      <li>
+        <span class="help-num">1</span>
+        <div>
+          <strong>Choose a folder to tidy.</strong>
+          <p>File Sorter looks at loose files at the top level of that folder. Files already inside folders are left alone. Folders inside that folder can be at the top level or nested deeper.</p>
+        </div>
+      </li>
+      <li>
+        <span class="help-num">2</span>
+        <div>
+          <strong>Review the move plan.</strong>
+          <p>Each file name is compared with the folder names already here, including folders with almost the same name. <em>Quarterly report.pdf</em> goes to an existing <em>Quarterly reports</em> folder. Dates, extra words, copy markers and small typos are handled. If no folder has a close name, File Sorter plans a new folder with the file's own name, without the extension: <em>Budget.xlsx</em> goes into a new <em>Budget</em> folder. A new folder is marked <em>New folder</em> in the list. If two existing folders are equally close, the file is marked <em>Check</em> and left unticked for you.</p>
+        </div>
+      </li>
+      <li>
+        <span class="help-num">3</span>
+        <div>
+          <strong>Tick, pick, and move.</strong>
+          <p>Tick the files you want. You can change any destination in the list. If a file name is already in use in the folder, the moved file gets a number such as <em>Report (2).pdf</em>. Use <em>Undo</em> right after a move to put the files back and remove the empty folders that File Sorter made.</p>
+        </div>
+      </li>
+    </ol>
+    <div class="help-strengths">
+      <div><strong>Strict</strong><span>Existing folders need near-identical names.</span></div>
+      <div><strong>Balanced</strong><span>Extra words, dates and small typos.</span></div>
+      <div><strong>Loose</strong><span>Wider net. Review the plan closely.</span></div>
+    </div>
+    <div class="modal-actions">
+      <div class="modal-actions-right">
+        <button class="btn btn-primary" id="helpDoneBtn" type="button">Got it</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
